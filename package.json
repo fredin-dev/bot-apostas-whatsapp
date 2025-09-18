@@ -1,48 +1,24 @@
 {
-  "name": "whatsapp-betting-bot-pro",
-  "version": "2.0.0",
-  "description": "Bot profissional para controle de apostas no WhatsApp - Versão Hospedagem 24/7",
+  "name": "bot-apostas-railway",
+  "version": "1.0.0",
+  "description": "Bot WhatsApp para controle de apostas - Railway",
   "main": "bot.js",
   "scripts": {
     "start": "node bot.js",
-    "dev": "nodemon bot.js",
-    "pm2:start": "pm2 start bot.js --name bot-apostas",
-    "pm2:restart": "pm2 restart bot-apostas",
-    "pm2:stop": "pm2 stop bot-apostas",
-    "pm2:logs": "pm2 logs bot-apostas",
-    "backup": "cp apostas_data.json backups/manual_backup_$(date +%Y%m%d_%H%M%S).json",
-    "clean": "rm -rf node_modules package-lock.json && npm install",
-    "logs": "tail -f bot.log"
+    "dev": "nodemon bot.js"
   },
   "keywords": [
     "whatsapp",
     "bot",
-    "apostas",
-    "controle",
-    "financeiro",
-    "betting",
-    "24/7",
-    "hospedagem"
+    "apostas"
   ],
-  "author": "Bot Apostas Pro",
+  "author": "Bot Apostas",
   "license": "MIT",
   "dependencies": {
-    "whatsapp-web.js": "^1.23.0",
+    "whatsapp-web.js": "1.21.0",
     "qrcode-terminal": "^0.12.0"
   },
-  "devDependencies": {
-    "nodemon": "^3.0.1"
-  },
   "engines": {
-    "node": ">=18.0.0",
-    "npm": ">=8.0.0"
-  },
-  "repository": {
-    "type": "git",
-    "url": "seu-repositorio-github.git"
-  },
-  "bugs": {
-    "url": "seu-repositorio-github/issues"
-  },
-  "homepage": "seu-repositorio-github#readme"
+    "node": "18.x"
+  }
 }
