@@ -1,9 +1,30 @@
 const { Client, LocalAuth } = require('whatsapp-web.js');
 const qrcode = require('qrcode-terminal');
 const fs = require('fs');
-const path = require('path');
+const http = require('http');
 
-// Configurações específicas para Railway
+// Servidor web simples para o Render
+const server = http.createServer((req, res) => {
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    
+    const status = {
+        bot: 'WhatsApp Bot Apostas',
+        status: 'Online',
+        uptime: process.uptime(),
+        usuarios_ativos: Object.keys(userData).length,
+        timestamp: new Date().toISOString()
+    };
+    
+    res.end(JSON.stringify(status, null, 2));
+});
+
+const PORT = process.env.PORT || 3000;
+server.listen(PORT, () => {
+    console.log(`🌐 Servidor rodando na porta ${PORT}`);
+    log(`Servidor web iniciado na porta ${PORT}`);
+});
+
+// Configurações do WhatsApp
 const client = new Client({
     authStrategy: new LocalAuth({
         dataPath: './auth_data'
@@ -19,22 +40,7 @@ const client = new Client({
             '--no-zygote',
             '--disable-gpu',
             '--disable-web-security',
-            '--disable-features=VizDisplayCompositor',
-            '--disable-extensions',
-            '--disable-plugins',
-            '--disable-images',
-            '--disable-javascript',
-            '--disable-default-apps',
-            '--disable-sync',
-            '--disable-translate',
-            '--hide-scrollbars',
-            '--mute-audio',
-            '--no-default-browser-check',
-            '--no-first-run',
-            '--disable-background-timer-throttling',
-            '--disable-backgrounding-occluded-windows',
-            '--disable-renderer-backgrounding',
-            '--disable-background-networking'
+            '--disable-features=VizDisplayCompositor'
         ],
         timeout: 60000
     }
@@ -53,7 +59,7 @@ try {
     console.log('Aviso: Não foi possível criar pasta backups');
 }
 
-// Sistema de logs simplificado
+// Sistema de logs
 function log(message, type = 'INFO') {
     const timestamp = new Date().toLocaleString('pt-BR');
     const logMessage = `[${timestamp}] [${type}] ${message}`;
@@ -63,7 +69,7 @@ function log(message, type = 'INFO') {
     try {
         fs.appendFileSync(LOG_FILE, logMessage + '\n');
     } catch (error) {
-        // Ignorar erros de log em produção
+        // Ignorar erros de log
     }
 }
 
@@ -105,7 +111,6 @@ function initUser(userId) {
         log(`Novo usuário registrado: ${userId}`);
     }
     
-    // Atualizar último acesso
     userData[userId].estatisticas.ultimo_acesso = new Date().toISOString();
 }
 
@@ -183,7 +188,8 @@ function processarAposta(userId, mensagem) {
                `🎯 *Nicho:* ${nicho}\n` +
                `💰 *Valor:* ${sinal}R$ ${valor.toFixed(2)}\n` +
                `📊 *Resultado:* ${aposta.resultado}\n\n` +
-               `📈 *Total no nicho:* R$ ${nichoData.total.toFixed(2)}`;
+               `📈 *Total no nicho:* R$ ${nichoData.total.toFixed(2)}\n` +
+               `🎲 *Apostas no nicho:* ${nichoData.quantidade}`;
                
     } catch (error) {
         log(`Erro ao processar aposta: ${error.message}`, 'ERROR');
@@ -301,7 +307,8 @@ function menuAjuda() {
            `• \`/relatorio diario\`\n` +
            `• \`/relatorio semanal\`\n` +
            `• \`/relatorio mensal\`\n\n` +
-           `❓ Digite \`/ajuda\` para ver este menu`;
+           `❓ Digite \`/ajuda\` para ver este menu\n\n` +
+           `🤖 *Bot Online 24/7 no Render*`;
 }
 
 // Eventos do cliente
@@ -310,18 +317,21 @@ client.on('qr', (qr) => {
     console.log('========================================');
     qrcode.generate(qr, { small: true });
     console.log('========================================');
+    console.log('📱 Abra WhatsApp → Menu → Aparelhos conectados → Conectar aparelho');
     log('QR Code gerado para conexão');
 });
 
 client.on('ready', () => {
     console.log('✅ Bot conectado com sucesso!');
-    console.log('🚀 Bot está rodando 24/7');
+    console.log('🚀 Bot WhatsApp rodando no Render');
+    console.log(`🌐 Status disponível em: https://bot-apostas.onrender.com (ou sua URL)`);
     log('Bot inicializado com sucesso');
 });
 
 client.on('disconnected', (reason) => {
     log(`Bot desconectado: ${reason}`, 'WARN');
     console.log('⚠️ Bot desconectado:', reason);
+    console.log('🔄 Tentando reconectar...');
 });
 
 client.on('auth_failure', (msg) => {
@@ -331,13 +341,8 @@ client.on('auth_failure', (msg) => {
 
 // Processar mensagens
 client.on('message', async (message) => {
-    // Ignorar mensagens de grupos
-    if (message.from.endsWith('@g.us')) {
-        return;
-    }
-    
-    // Ignorar mensagens próprias
-    if (message.fromMe) {
+    // Ignorar grupos e mensagens próprias
+    if (message.from.endsWith('@g.us') || message.fromMe) {
         return;
     }
     
@@ -375,7 +380,7 @@ client.on('message', async (message) => {
         }
         
         await message.reply(resposta);
-        log(`Mensagem processada - Usuário: ${userId}`);
+        log(`Mensagem processada - Usuário: ${userId.substring(0, 15)}...`);
         
     } catch (error) {
         log(`Erro ao processar mensagem: ${error.message}`, 'ERROR');
@@ -398,9 +403,9 @@ process.on('uncaughtException', (error) => {
 });
 
 // Inicializar
-log('Iniciando bot do WhatsApp...');
+log('Iniciando bot do WhatsApp no Render...');
 console.log('🚀 Iniciando bot do WhatsApp...');
-console.log('📍 Rodando no Railway');
+console.log('🌐 Servidor web + WhatsApp Bot');
 
 client.initialize().catch(error => {
     console.error('Erro ao inicializar:', error);
