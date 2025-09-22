@@ -1,7 +1,7 @@
 {
-  "name": "bot-apostas-railway",
+  "name": "bot-apostas-render",
   "version": "1.0.0",
-  "description": "Bot WhatsApp para controle de apostas - Railway",
+  "description": "Bot WhatsApp para controle de apostas - Render",
   "main": "bot.js",
   "scripts": {
     "start": "node bot.js",
@@ -10,7 +10,8 @@
   "keywords": [
     "whatsapp",
     "bot",
-    "apostas"
+    "apostas",
+    "render"
   ],
   "author": "Bot Apostas",
   "license": "MIT",
