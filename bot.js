@@ -2,7 +2,7 @@ const { Client, NoAuth } = require('whatsapp-web.js');
 const qrcode = require('qrcode-terminal');
 const http = require('http');
 
-console.log('🚀 INICIANDO BOT - VERSÃO MINIMAL');
+console.log('🚀 INICIANDO BOT - VERSÃO CORRIGIDA');
 
 // Servidor web para Render
 const server = http.createServer((req, res) => {
@@ -15,7 +15,7 @@ server.listen(PORT, () => {
     console.log('🌐 Servidor web na porta', PORT);
 });
 
-// Cliente WhatsApp com configuração mínima
+// Cliente WhatsApp
 const client = new Client({
     authStrategy: new NoAuth(),
     puppeteer: {
@@ -30,11 +30,11 @@ const client = new Client({
     }
 });
 
-// Dados simples na memória
+// Dados na memória
 let apostasData = {};
 let messageCount = 0;
 
-// Função para salvar aposta
+// Funções auxiliares
 function salvarAposta(userId, nicho, valor, tipo) {
     if (!apostasData[userId]) {
         apostasData[userId] = [];
@@ -50,7 +50,6 @@ function salvarAposta(userId, nicho, valor, tipo) {
     console.log(`💾 Aposta salva: ${userId} - ${nicho} - ${valor} - ${tipo}`);
 }
 
-// Função para calcular saldo
 function calcularSaldo(userId) {
     if (!apostasData[userId] || apostasData[userId].length === 0) {
         return 0;
@@ -90,51 +89,47 @@ client.on('message', async (msg) => {
     messageCount++;
     
     console.log('🚨 =================================');
-    console.log(`📨 QUALQUER MENSAGEM #${messageCount}`);
+    console.log(`📨 MENSAGEM #${messageCount}`);
     console.log(`📱 De: ${msg.from}`);
-    console.log(`📱 Para: ${msg.to || 'N/A'}`);
     console.log(`💬 Texto: "${msg.body}"`);
     console.log(`👤 FromMe: ${msg.fromMe}`);
     console.log(`📋 Type: ${msg.type}`);
-    console.log(`🔍 Chat ID: ${msg.from}`);
-    console.log(`🕐 Timestamp: ${new Date().toLocaleString()}`);
+    console.log(`🕐 ${new Date().toLocaleString()}`);
     console.log('🚨 =================================');
     
-    // VAMOS PROCESSAR TODAS AS MENSAGENS AGORA (TEMPORARIAMENTE)
-    // Não vamos ignorar nada para debug
+    // Por enquanto, vamos processar TODAS as mensagens para debug
+    // Depois voltamos a filtrar mensagens próprias
     
-    const texto = msg.body.trim().toLowerCase();
+    const textoMensagem = msg.body.trim().toLowerCase();
     const userId = msg.from;
     
-    console.log('✅ PROCESSANDO QUALQUER MENSAGEM...');
-    
-    const texto = msg.body.trim().toLowerCase();
-    const userId = msg.from;
+    console.log('🔄 Processando mensagem...');
     
     try {
         let resposta = '';
         
         // Comando teste
-        if (texto === 'teste') {
+        if (textoMensagem === 'teste') {
             resposta = `✅ BOT FUNCIONANDO!\n\n` +
                       `🕐 ${new Date().toLocaleString('pt-BR')}\n` +
-                      `📊 Mensagem #${messageCount}`;
+                      `📊 Mensagem #${messageCount}\n` +
+                      `👤 De: ${msg.from}`;
             console.log('🧪 Respondendo teste');
         }
         
         // Comando ajuda
-        else if (texto === '/ajuda' || texto === '/start' || texto === 'ajuda') {
+        else if (textoMensagem === 'ajuda' || textoMensagem === '/ajuda' || textoMensagem === '/start') {
             resposta = `🤖 *BOT DE APOSTAS*\n\n` +
                       `📝 *Como usar:*\n` +
                       `Futebol - 25,50 - ganho\n` +
                       `Tennis - 15,00 - perda\n\n` +
-                      `📊 Digite: *saldo*\n` +
-                      `🧪 Digite: *teste*`;
+                      `📊 Digite: saldo\n` +
+                      `🧪 Digite: teste`;
             console.log('ℹ️ Respondendo ajuda');
         }
         
         // Ver saldo
-        else if (texto === 'saldo' || texto === 'relatorio') {
+        else if (textoMensagem === 'saldo' || textoMensagem === 'relatorio') {
             const saldo = calcularSaldo(userId);
             const totalApostas = apostasData[userId] ? apostasData[userId].length : 0;
             
@@ -145,7 +140,7 @@ client.on('message', async (msg) => {
             console.log('📊 Respondendo saldo');
         }
         
-        // Detectar aposta: Nicho - Valor - Resultado
+        // Detectar aposta
         else if (msg.body.includes('-')) {
             const partes = msg.body.split('-');
             
@@ -171,14 +166,12 @@ client.on('message', async (msg) => {
                         console.log('❌ Aposta perda registrada');
                     }
                     else {
-                        resposta = `❓ Resultado inválido!\n\n` +
-                                  `Use: ganho, perda, g ou p`;
+                        resposta = `❓ Resultado inválido!\n\nUse: ganho, perda, g ou p`;
                         console.log('❓ Resultado inválido');
                     }
                 }
                 else {
-                    resposta = `❌ Valor inválido!\n\n` +
-                              `Use apenas números`;
+                    resposta = `❌ Valor inválido!\n\nUse apenas números`;
                     console.log('❌ Valor inválido');
                 }
             }
@@ -190,25 +183,26 @@ client.on('message', async (msg) => {
             }
         }
         
-        // Mensagem não reconhecida
+        // Resposta padrão
         else {
             resposta = `❓ Não entendi: "${msg.body}"\n\n` +
-                      `Digite *ajuda* para ver comandos\n` +
-                      `Digite *teste* para testar`;
+                      `Digite "ajuda" para ver comandos\n` +
+                      `Digite "teste" para testar`;
             console.log('❓ Comando não reconhecido');
         }
         
         // Enviar resposta
-        console.log(`📤 Enviando: "${resposta.substring(0, 30)}..."`);
+        console.log(`📤 Enviando resposta: "${resposta.substring(0, 30)}..."`);
         await msg.reply(resposta);
-        console.log('✅ Resposta enviada!');
+        console.log('✅ RESPOSTA ENVIADA COM SUCESSO!');
         
     } catch (error) {
         console.error('❌ ERRO ao processar mensagem:');
         console.error(error);
         
         try {
-            await msg.reply('❌ Erro interno\nDigite *teste* para verificar');
+            await msg.reply('❌ Erro interno\nDigite "teste" para verificar');
+            console.log('⚠️ Resposta de erro enviada');
         } catch (err) {
             console.error('❌ Erro ao enviar resposta de erro:', err);
         }
@@ -224,7 +218,7 @@ client.initialize().catch(error => {
     process.exit(1);
 });
 
-// Log de status a cada 30 segundos
+// Status a cada 30 segundos
 setInterval(() => {
     console.log(`💓 Bot ativo - ${messageCount} mensagens processadas`);
 }, 30000);
