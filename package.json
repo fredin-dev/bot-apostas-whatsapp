@@ -1,23 +1,14 @@
 {
-  "name": "bot-apostas-render",
+  "name": "bot-apostas-minimal",
   "version": "1.0.0",
-  "description": "Bot WhatsApp para controle de apostas - Render",
+  "description": "Bot WhatsApp Apostas - Versão Mínima",
   "main": "bot.js",
   "scripts": {
-    "start": "node bot.js",
-    "dev": "nodemon bot.js"
+    "start": "node bot.js"
   },
-  "keywords": [
-    "whatsapp",
-    "bot",
-    "apostas",
-    "render"
-  ],
-  "author": "Bot Apostas",
-  "license": "MIT",
   "dependencies": {
-    "whatsapp-web.js": "1.21.0",
-    "qrcode-terminal": "^0.12.0"
+    "whatsapp-web.js": "1.20.2",
+    "qrcode-terminal": "0.12.0"
   },
   "engines": {
     "node": "18.x"
