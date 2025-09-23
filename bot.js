@@ -1,10 +1,10 @@
-const { Client, NoAuth } = require('whatsapp-web.js');
+const { Client, LocalAuth } = require('whatsapp-web.js');
 const qrcode = require('qrcode-terminal');
 const http = require('http');
 
-console.log('🚀 INICIANDO BOT - VERSÃO CORRIGIDA');
+console.log('🚀 INICIANDO BOT - VERSÃO COM EVENTOS ALTERNATIVOS');
 
-// Servidor web para Render
+// Servidor web
 const server = http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': 'text/plain' });
     res.end('Bot WhatsApp Online - ' + new Date().toLocaleString());
@@ -15,24 +15,21 @@ server.listen(PORT, () => {
     console.log('🌐 Servidor web na porta', PORT);
 });
 
-// Cliente WhatsApp
+// Cliente com configuração diferente
 const client = new Client({
-    authStrategy: new NoAuth(),
+    authStrategy: new LocalAuth(),
     puppeteer: {
         headless: true,
         args: [
             '--no-sandbox',
             '--disable-setuid-sandbox',
-            '--disable-dev-shm-usage',
-            '--disable-web-security',
-            '--disable-features=VizDisplayCompositor'
+            '--disable-dev-shm-usage'
         ]
     }
 });
 
-// Dados na memória
-let apostasData = {};
 let messageCount = 0;
+let apostasData = {};
 
 // Funções auxiliares
 function salvarAposta(userId, nicho, valor, tipo) {
@@ -47,178 +44,178 @@ function salvarAposta(userId, nicho, valor, tipo) {
         data: new Date().toLocaleDateString('pt-BR')
     });
     
-    console.log(`💾 Aposta salva: ${userId} - ${nicho} - ${valor} - ${tipo}`);
+    console.log(`💾 Aposta salva: ${nicho} - ${valor} - ${tipo}`);
 }
 
 function calcularSaldo(userId) {
     if (!apostasData[userId] || apostasData[userId].length === 0) {
         return 0;
     }
-    
     return apostasData[userId].reduce((total, aposta) => total + aposta.valor, 0);
 }
 
 // Eventos do cliente
 client.on('qr', (qr) => {
-    console.log('🔥 QR CODE GERADO!');
-    console.log('📱 Escaneie com seu WhatsApp:');
+    console.log('🔥 NOVO QR CODE GERADO!');
     console.log('==========================================');
     qrcode.generate(qr, { small: true });
     console.log('==========================================');
+    console.log('📱 Escaneie com WhatsApp para conectar');
 });
 
 client.on('ready', () => {
-    console.log('✅ BOT CONECTADO COM SUCESSO!');
-    console.log('🎯 Pronto para receber mensagens!');
+    console.log('✅ BOT PRONTO E CONECTADO!');
+    console.log('🎯 Sistema de mensagens ativado');
+    console.log('🔄 Aguardando mensagens...');
+    
+    // Verificar se conseguimos acessar chats
+    setTimeout(async () => {
+        try {
+            const chats = await client.getChats();
+            console.log(`📱 ${chats.length} chats encontrados`);
+            console.log('✅ Acesso aos chats confirmado');
+        } catch (error) {
+            console.log('❌ Erro ao acessar chats:', error.message);
+        }
+    }, 5000);
 });
 
 client.on('authenticated', () => {
-    console.log('🔐 Autenticado com sucesso!');
+    console.log('🔐 Autenticação bem-sucedida');
 });
 
-client.on('auth_failure', (msg) => {
+client.on('auth_failure', msg => {
     console.error('❌ Falha na autenticação:', msg);
 });
 
-client.on('disconnected', (reason) => {
+client.on('disconnected', reason => {
     console.log('⚠️ Desconectado:', reason);
 });
 
-// Processar mensagens
+// Evento principal de mensagens
 client.on('message', async (msg) => {
     messageCount++;
     
-    console.log('🚨 =================================');
-    console.log(`📨 MENSAGEM #${messageCount}`);
+    console.log('🚨🚨🚨 MENSAGEM DETECTADA! 🚨🚨🚨');
+    console.log(`📊 Contador: ${messageCount}`);
     console.log(`📱 De: ${msg.from}`);
     console.log(`💬 Texto: "${msg.body}"`);
     console.log(`👤 FromMe: ${msg.fromMe}`);
-    console.log(`📋 Type: ${msg.type}`);
-    console.log(`🕐 ${new Date().toLocaleString()}`);
-    console.log('🚨 =================================');
+    console.log(`📋 Tipo: ${msg.type}`);
+    console.log(`🕐 Hora: ${new Date().toLocaleString()}`);
+    console.log('🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨');
     
-    // Por enquanto, vamos processar TODAS as mensagens para debug
-    // Depois voltamos a filtrar mensagens próprias
-    
-    const textoMensagem = msg.body.trim().toLowerCase();
+    await processarMensagem(msg);
+});
+
+// Evento alternativo para mensagens
+client.on('message_create', async (msg) => {
+    console.log('📩 EVENTO MESSAGE_CREATE disparado');
+    console.log(`Conteúdo: ${msg.body}`);
+    await processarMensagem(msg);
+});
+
+// Função para processar mensagem
+async function processarMensagem(msg) {
+    const texto = msg.body.trim().toLowerCase();
     const userId = msg.from;
     
-    console.log('🔄 Processando mensagem...');
+    console.log('🔄 PROCESSANDO MENSAGEM...');
     
     try {
         let resposta = '';
         
-        // Comando teste
-        if (textoMensagem === 'teste') {
-            resposta = `✅ BOT FUNCIONANDO!\n\n` +
-                      `🕐 ${new Date().toLocaleString('pt-BR')}\n` +
+        if (texto === 'teste') {
+            resposta = `✅ BOT FUNCIONANDO PERFEITAMENTE!\n\n` +
                       `📊 Mensagem #${messageCount}\n` +
-                      `👤 De: ${msg.from}`;
-            console.log('🧪 Respondendo teste');
+                      `🕐 ${new Date().toLocaleString('pt-BR')}\n` +
+                      `🎯 Sistema operacional!`;
+            console.log('🧪 Preparando resposta de teste');
         }
         
-        // Comando ajuda
-        else if (textoMensagem === 'ajuda' || textoMensagem === '/ajuda' || textoMensagem === '/start') {
-            resposta = `🤖 *BOT DE APOSTAS*\n\n` +
-                      `📝 *Como usar:*\n` +
+        else if (texto === 'ajuda' || texto.startsWith('/ajuda')) {
+            resposta = `🤖 BOT DE APOSTAS ATIVO\n\n` +
+                      `📝 Como usar:\n` +
                       `Futebol - 25,50 - ganho\n` +
                       `Tennis - 15,00 - perda\n\n` +
                       `📊 Digite: saldo\n` +
                       `🧪 Digite: teste`;
-            console.log('ℹ️ Respondendo ajuda');
+            console.log('ℹ️ Preparando resposta de ajuda');
         }
         
-        // Ver saldo
-        else if (textoMensagem === 'saldo' || textoMensagem === 'relatorio') {
+        else if (texto === 'saldo') {
             const saldo = calcularSaldo(userId);
-            const totalApostas = apostasData[userId] ? apostasData[userId].length : 0;
+            const total = apostasData[userId] ? apostasData[userId].length : 0;
             
-            resposta = `📊 *SEU SALDO*\n\n` +
-                      `🎲 Apostas: ${totalApostas}\n` +
+            resposta = `📊 RELATÓRIO DE APOSTAS\n\n` +
+                      `🎲 Total: ${total} apostas\n` +
                       `💰 Saldo: R$ ${saldo.toFixed(2)}\n\n` +
-                      `${saldo >= 0 ? '🟢 LUCRO' : '🔴 PREJUÍZO'}`;
-            console.log('📊 Respondendo saldo');
+                      `${saldo >= 0 ? '🟢 RESULTADO POSITIVO' : '🔴 RESULTADO NEGATIVO'}`;
+            console.log('📊 Preparando resposta de saldo');
         }
         
-        // Detectar aposta
-        else if (msg.body.includes('-')) {
+        else if (msg.body.includes('-') && (msg.body.includes('ganho') || msg.body.includes('perda'))) {
             const partes = msg.body.split('-');
-            
             if (partes.length === 3) {
                 const nicho = partes[0].trim();
-                const valorStr = partes[1].trim().replace(',', '.');
+                const valor = parseFloat(partes[1].trim().replace(',', '.'));
                 const resultado = partes[2].trim().toLowerCase();
-                const valor = parseFloat(valorStr);
                 
                 if (!isNaN(valor) && valor > 0) {
-                    if (resultado.includes('ganho') || resultado === 'g' || resultado.includes('win')) {
-                        salvarAposta(userId, nicho, valor, 'ganho');
-                        resposta = `✅ *GANHO REGISTRADO!*\n\n` +
-                                  `🎯 ${nicho}\n` +
-                                  `💰 +R$ ${valor.toFixed(2)}`;
-                        console.log('✅ Aposta ganho registrada');
-                    }
-                    else if (resultado.includes('perda') || resultado === 'p' || resultado.includes('loss')) {
-                        salvarAposta(userId, nicho, valor, 'perda');
-                        resposta = `❌ *PERDA REGISTRADA!*\n\n` +
-                                  `🎯 ${nicho}\n` +
-                                  `💸 -R$ ${valor.toFixed(2)}`;
-                        console.log('❌ Aposta perda registrada');
-                    }
-                    else {
-                        resposta = `❓ Resultado inválido!\n\nUse: ganho, perda, g ou p`;
-                        console.log('❓ Resultado inválido');
-                    }
+                    const tipo = resultado.includes('ganho') ? 'ganho' : 'perda';
+                    salvarAposta(userId, nicho, valor, tipo);
+                    
+                    resposta = tipo === 'ganho' 
+                        ? `✅ GANHO REGISTRADO!\n\n🎯 ${nicho}\n💰 +R$ ${valor.toFixed(2)}`
+                        : `❌ PERDA REGISTRADA!\n\n🎯 ${nicho}\n💸 -R$ ${valor.toFixed(2)}`;
+                    
+                    console.log(`💾 Aposta ${tipo} registrada`);
+                } else {
+                    resposta = '❌ Valor inválido! Use apenas números.';
                 }
-                else {
-                    resposta = `❌ Valor inválido!\n\nUse apenas números`;
-                    console.log('❌ Valor inválido');
-                }
-            }
-            else {
-                resposta = `❌ Formato inválido!\n\n` +
-                          `Use: Nicho - Valor - Resultado\n` +
-                          `Ex: Futebol - 25,50 - ganho`;
-                console.log('❌ Formato inválido');
+            } else {
+                resposta = '❌ Formato incorreto!\nUse: Nicho - Valor - Resultado';
             }
         }
         
-        // Resposta padrão
         else {
-            resposta = `❓ Não entendi: "${msg.body}"\n\n` +
-                      `Digite "ajuda" para ver comandos\n` +
-                      `Digite "teste" para testar`;
+            resposta = `❓ Comando não reconhecido: "${msg.body}"\n\n` +
+                      `Digite "teste" para verificar funcionamento\n` +
+                      `Digite "ajuda" para ver comandos`;
             console.log('❓ Comando não reconhecido');
         }
         
-        // Enviar resposta
-        console.log(`📤 Enviando resposta: "${resposta.substring(0, 30)}..."`);
+        console.log(`📤 ENVIANDO RESPOSTA: "${resposta.substring(0, 50)}..."`);
+        
         await msg.reply(resposta);
+        
         console.log('✅ RESPOSTA ENVIADA COM SUCESSO!');
         
     } catch (error) {
-        console.error('❌ ERRO ao processar mensagem:');
+        console.error('❌ ERRO no processamento:');
         console.error(error);
         
         try {
-            await msg.reply('❌ Erro interno\nDigite "teste" para verificar');
-            console.log('⚠️ Resposta de erro enviada');
-        } catch (err) {
-            console.error('❌ Erro ao enviar resposta de erro:', err);
+            await msg.reply('❌ Erro no sistema. Digite "teste" para verificar.');
+        } catch (e) {
+            console.error('❌ Erro ao enviar mensagem de erro:', e);
         }
     }
-});
+}
 
-// Inicializar cliente
-console.log('🔄 Inicializando cliente WhatsApp...');
+// Inicializar
+console.log('🔄 Inicializando cliente...');
 
 client.initialize().catch(error => {
-    console.error('❌ ERRO FATAL na inicialização:');
-    console.error(error);
+    console.error('❌ ERRO na inicialização:', error);
     process.exit(1);
 });
 
-// Status a cada 30 segundos
+// Monitor de status
 setInterval(() => {
-    console.log(`💓 Bot ativo - ${messageCount} mensagens processadas`);
-}, 30000);
+    console.log(`💓 Status: ${messageCount} mensagens processadas`);
+    if (messageCount === 0) {
+        console.log('⚠️  ATENÇÃO: Nenhuma mensagem foi recebida ainda');
+        console.log('📱 Certifique-se de estar mandando mensagem do número correto');
+    }
+}, 60000); // A cada 1 minuto
