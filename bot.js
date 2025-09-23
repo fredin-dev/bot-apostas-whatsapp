@@ -90,29 +90,23 @@ client.on('message', async (msg) => {
     messageCount++;
     
     console.log('🚨 =================================');
-    console.log(`📨 MENSAGEM RECEBIDA #${messageCount}`);
+    console.log(`📨 QUALQUER MENSAGEM #${messageCount}`);
     console.log(`📱 De: ${msg.from}`);
+    console.log(`📱 Para: ${msg.to || 'N/A'}`);
     console.log(`💬 Texto: "${msg.body}"`);
     console.log(`👤 FromMe: ${msg.fromMe}`);
     console.log(`📋 Type: ${msg.type}`);
+    console.log(`🔍 Chat ID: ${msg.from}`);
     console.log(`🕐 Timestamp: ${new Date().toLocaleString()}`);
     console.log('🚨 =================================');
     
-    // Verificar se é mensagem própria
-    if (msg.fromMe) {
-        console.log('⏭️ IGNORANDO: Mensagem enviada por mim mesmo');
-        console.log('💡 DICA: Mande mensagem de OUTRO número ou conversa com você mesmo');
-        return;
-    }
+    // VAMOS PROCESSAR TODAS AS MENSAGENS AGORA (TEMPORARIAMENTE)
+    // Não vamos ignorar nada para debug
     
-    // Verificar se é grupo
-    if (msg.from.endsWith('@g.us')) {
-        console.log('⏭️ IGNORANDO: Mensagem de grupo');
-        console.log('💡 DICA: Use conversa individual, não grupo');
-        return;
-    }
+    const texto = msg.body.trim().toLowerCase();
+    const userId = msg.from;
     
-    console.log('✅ MENSAGEM VÁLIDA - PROCESSANDO...');
+    console.log('✅ PROCESSANDO QUALQUER MENSAGEM...');
     
     const texto = msg.body.trim().toLowerCase();
     const userId = msg.from;
