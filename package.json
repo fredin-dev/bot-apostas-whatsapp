@@ -1,7 +1,6 @@
 {
-  "name": "bot-apostas-minimal",
+  "name": "bot-apostas-stable",
   "version": "1.0.0",
-  "description": "Bot WhatsApp Apostas - Versão Mínima",
   "main": "bot.js",
   "scripts": {
     "start": "node bot.js"
